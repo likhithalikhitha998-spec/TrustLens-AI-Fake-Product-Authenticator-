@@ -1,0 +1,426 @@
+$newHtml = @'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLens AI — Fake Product & Review Authenticator</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; color: #f8fafc; min-height: 100vh; overflow-x: hidden;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 60%, #090d16);
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.25; z-index: -1;
+      animation: floatOrb 10s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 340px; height: 340px; background: #38bdf8; top: -60px; left: -60px; }
+    .orb-2 { width: 300px; height: 300px; background: #818cf8; bottom: -60px; right: -40px; animation-delay: 3s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.12); }
+    }
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 40px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 10;
+    }
+    .logo { font-size: 22px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; cursor: pointer; }
+    .logo span { color: #f8fafc; }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-btn {
+      background: transparent; border: 1px solid #334155; color: #e2e8f0;
+      padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.25s;
+    }
+    .nav-btn:hover { border-color: #38bdf8; color: #38bdf8; transform: translateY(-1px); }
+    .nav-btn.primary { background: #38bdf8; color: #0f172a; border: none; }
+    .nav-btn.primary:hover { background: #0284c7; color: #fff; }
+    .nav-btn.danger { border-color: #ef4444; color: #f87171; }
+    .nav-btn.danger:hover { background: #ef4444; color: #fff; }
+    .view { display: none; animation: fadeSlideUp 0.45s ease forwards; }
+    .view.active { display: block; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero { max-width: 960px; margin: 70px auto 40px; text-align: center; padding: 0 20px; }
+    .badge {
+      display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 18px; animation: pulseGlow 2.5s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(56, 189, 248, 0.2); }
+      50% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
+    }
+    .hero h1 { font-size: 44px; line-height: 1.2; margin: 0 0 16px; }
+    .hero h1 span { background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #94a3b8; font-size: 17px; max-width: 650px; margin: 0 auto 30px; line-height: 1.6; }
+    .hero-cta {
+      padding: 14px 32px; font-size: 16px; font-weight: 700; border: none; border-radius: 10px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1); color: #fff; cursor: pointer;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.3); transition: 0.3s;
+    }
+    .hero-cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 30px rgba(56, 189, 248, 0.45); }
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px; max-width: 960px; margin: 50px auto; padding: 0 20px;
+    }
+    .feat-card {
+      background: rgba(30, 41, 59, 0.7); border: 1px solid #334155; padding: 22px;
+      border-radius: 14px; transition: 0.3s;
+    }
+    .feat-card:hover { transform: translateY(-6px); border-color: #38bdf8; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    .feat-card h4 { color: #38bdf8; margin: 0 0 8px; font-size: 16px; }
+    .feat-card p { color: #94a3b8; font-size: 13px; margin: 0; line-height: 1.5; }
+    .auth-box {
+      max-width: 400px; margin: 70px auto; background: #1e293b; padding: 30px;
+      border-radius: 14px; border: 1px solid #334155; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .auth-box h2 { margin-top: 0; color: #38bdf8; text-align: center; }
+    .auth-switch { text-align: center; margin-top: 15px; font-size: 13px; color: #94a3b8; }
+    .auth-switch a { color: #38bdf8; cursor: pointer; text-decoration: underline; }
+    .error-msg { color: #f87171; font-size: 13px; text-align: center; margin-bottom: 10px; }
+    .container { max-width: 920px; margin: 30px auto; padding: 0 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card { background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; color: #cbd5e1; font-size: 14px; }
+    input[type="text"], input[type="password"], textarea {
+      width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; margin-bottom: 16px; font-size: 14px; transition: 0.2s;
+    }
+    input:focus, textarea:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,0.15); }
+    textarea { height: 150px; resize: vertical; }
+    .preview { width: 100%; max-height: 170px; object-fit: contain; margin-top: 8px; border-radius: 8px; display: none; background: #0f172a; padding: 6px; }
+    .btn-row { display: flex; gap: 10px; }
+    button.action { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; transition: 0.2s; }
+    .btn-primary { background: #38bdf8; color: #0f172a; }
+    .btn-primary:hover { background: #0284c7; color: #fff; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-secondary:hover { background: #475569; }
+    .scanner-bar {
+      height: 4px; width: 100%; background: #0f172a; border-radius: 4px; overflow: hidden;
+      margin-top: 14px; display: none;
+    }
+    .scanner-bar div {
+      height: 100%; width: 40%; background: linear-gradient(90deg, #38bdf8, #818cf8);
+      animation: scanMove 1.1s infinite ease-in-out;
+    }
+    @keyframes scanMove {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    #results { display: none; animation: fadeSlideUp 0.4s ease; }
+    .score-box { text-align: center; font-size: 26px; font-weight: 700; padding: 16px; border-radius: 10px; background: #0f172a; margin-bottom: 18px; border: 1px solid #334155; }
+    h3 { color: #38bdf8; font-size: 16px; margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+    .metric { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #283548; font-size: 14px; }
+    .metric span { color: #94a3b8; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <nav>
+    <div class="logo" onclick="showView('homeView')">TrustLens<span>AI</span></div>
+    <div class="nav-links" id="navGuest">
+      <button class="nav-btn" onclick="showView('homeView')">Home</button>
+      <button class="nav-btn" onclick="openAuth('login')">Login</button>
+      <button class="nav-btn primary" onclick="openAuth('signup')">Sign Up</button>
+    </div>
+    <div class="nav-links" id="navUser" style="display:none;">
+      <span style="color:#94a3b8; font-size:14px;">Welcome, <strong id="userBadge" style="color:#38bdf8;"></strong></span>
+      <button class="nav-btn" onclick="showView('homeView')">Home</button>
+      <button class="nav-btn" onclick="showView('dashView')">Scanner</button>
+      <button class="nav-btn danger" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <section id="homeView" class="view active">
+    <div class="hero">
+      <div class="badge">Multi-Engine AI Fraud Detection • Java + C++ + Python</div>
+      <h1>Spot Fake Reviews & <span>Manipulated Product Photos</span> Instantly</h1>
+      <p>
+        Combine high-speed C++ hash-map duplicate scanning, OpenCV image forensics, PyTorch MobileNetV2 deep learning, and NLP sentiment classifiers in one unified dashboard.
+      </p>
+      <button class="hero-cta" onclick="startNow()">Launch Authenticity Scanner →</button>
+    </div>
+
+    <div class="features">
+      <div class="feat-card">
+        <h4>⚡ C++ Hash-Map Engine</h4>
+        <p>Tokenizes customer reviews in milliseconds to catch copy-paste bot duplicates and repetitive spam keywords.</p>
+      </div>
+      <div class="feat-card">
+        <h4>🖼️ OpenCV Image Forensics</h4>
+        <p>Runs Laplacian sharpness checks and Error Level Analysis (ELA) to expose blurry screenshots or edited photos.</p>
+      </div>
+      <div class="feat-card">
+        <h4>🧠 PyTorch CNN Verification</h4>
+        <p>Uses pretrained MobileNetV2 to verify whether the uploaded image actually matches the listed product category.</p>
+      </div>
+      <div class="feat-card">
+        <h4>📊 NLP & ML Trust Score</h4>
+        <p>Evaluates TF-IDF n-grams and sentiment hype with Logistic Regression to calculate a 0–100% authenticity score.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="authView" class="view">
+    <div class="auth-box">
+      <h2 id="authTitle">Login to TrustLens AI</h2>
+      <div class="error-msg" id="authError"></div>
+      <label>Username</label>
+      <input type="text" id="authUser" placeholder="Enter username" />
+      <label>Password</label>
+      <input type="password" id="authPass" placeholder="Enter password" />
+      <button class="action btn-primary" style="width:100%;" id="authSubmitBtn" onclick="submitAuth()">Login</button>
+      <div class="auth-switch" id="authSwitchText">
+        Don't have an account? <a onclick="openAuth('signup')">Create one</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashView" class="view">
+    <div class="container">
+      <div class="grid">
+        <div class="card">
+          <label>Expected Product Category (Optional)</label>
+          <input type="text" id="category" placeholder="e.g., running shoe, laptop, coffee mug" />
+          <label>Upload Product Photo</label>
+          <input type="file" id="imageInput" accept="image/*" />
+          <img id="preview" class="preview" />
+        </div>
+
+        <div class="card">
+          <label>Customer Reviews (One review per line)</label>
+          <textarea id="reviews" placeholder="Paste customer reviews here..."></textarea>
+          <div class="btn-row">
+            <button class="action btn-secondary" onclick="loadSample()">Load Sample Reviews</button>
+            <button class="action btn-primary" id="analyzeBtn" onclick="analyze()">Analyze Authenticity</button>
+          </div>
+          <div class="scanner-bar" id="scanLoader"><div></div></div>
+        </div>
+      </div>
+
+      <div class="card" id="results">
+        <div class="score-box" id="trustDisplay">Authenticity Trust Score: --%</div>
+        <div class="grid">
+          <div>
+            <h3>Image Forensics (OpenCV + PyTorch)</h3>
+            <div class="metric"><span>CNN Detected Object:</span><strong id="detObj">-</strong></div>
+            <div class="metric"><span>Category Match:</span><strong id="catMatch">-</strong></div>
+            <div class="metric"><span>Laplacian Sharpness:</span><strong id="blurScore">-</strong></div>
+            <div class="metric"><span>ELA Tamper Score:</span><strong id="elaScore">-</strong></div>
+            <div class="metric"><span>Image Verdict:</span><strong id="imgVerdict">-</strong></div>
+          </div>
+          <div>
+            <h3>Review Forensics (C++ & NLP/ML)</h3>
+            <div class="metric"><span>Total Reviews (C++):</span><strong id="totRev">-</strong></div>
+            <div class="metric"><span>Exact Duplicates (C++):</span><strong id="dupRate">-</strong></div>
+            <div class="metric"><span>Top Repeated Keyword:</span><strong id="topWord">-</strong></div>
+            <div class="metric"><span>Sentiment Pattern:</span><strong id="sentPat">-</strong></div>
+            <div class="metric"><span>ML Spam Detection:</span><strong id="fakeCount">-</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Your Saved Scan History</h3>
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Category</th><th>Trust Score</th><th>Image Verdict</th><th>Spam Flagged</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" style="color:#94a3b8;">No saved scans yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let authMode = 'login';
+    let currentUser = localStorage.getItem('trustlens_user') || '';
+
+    function encodeUTF8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function updateNav() {
+      if (currentUser) {
+        document.getElementById('navGuest').style.display = 'none';
+        document.getElementById('navUser').style.display = 'flex';
+        document.getElementById('userBadge').innerText = currentUser;
+        loadHistory();
+      } else {
+        document.getElementById('navGuest').style.display = 'flex';
+        document.getElementById('navUser').style.display = 'none';
+      }
+    }
+
+    function startNow() {
+      if (currentUser) showView('dashView');
+      else openAuth('login');
+    }
+
+    function openAuth(mode) {
+      authMode = mode;
+      document.getElementById('authError').innerText = '';
+      document.getElementById('authTitle').innerText = mode === 'login' ? 'Login to TrustLens AI' : 'Create Your Account';
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Login' : 'Sign Up';
+      document.getElementById('authSwitchText').innerHTML = mode === 'login'
+        ? `Don't have an account? <a onclick="openAuth('signup')">Create one</a>`
+        : `Already have an account? <a onclick="openAuth('login')">Login here</a>`;
+      showView('authView');
+    }
+
+    async function submitAuth() {
+      const user = document.getElementById('authUser').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      if (!user || !pass) {
+        document.getElementById('authError').innerText = "Please enter both username and password.";
+        return;
+      }
+      const payload = `${authMode}|${encodeUTF8Base64(user)}|${encodeUTF8Base64(pass)}`;
+      const res = await fetch('/api/auth', { method: 'POST', body: payload });
+      const data = await res.json();
+
+      if (data.status === 'OK') {
+        currentUser = data.message;
+        localStorage.setItem('trustlens_user', currentUser);
+        document.getElementById('authUser').value = '';
+        document.getElementById('authPass').value = '';
+        updateNav();
+        showView('dashView');
+      } else {
+        document.getElementById('authError').innerText = data.message;
+      }
+    }
+
+    function logout() {
+      currentUser = '';
+      localStorage.removeItem('trustlens_user');
+      document.getElementById('results').style.display = 'none';
+      updateNav();
+      showView('homeView');
+    }
+
+    async function loadHistory() {
+      if (!currentUser) return;
+      const res = await fetch('/api/history', { method: 'POST', body: encodeUTF8Base64(currentUser) });
+      const list = await res.json();
+      renderHistory(list);
+    }
+
+    function renderHistory(list) {
+      const tbody = document.getElementById('historyBody');
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;">No saved scans yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td>${item.time}</td>
+          <td>${item.category}</td>
+          <td><strong>${item.score}</strong></td>
+          <td>${item.verdict}</td>
+          <td>${item.spam}</td>
+        </tr>
+      `).join('');
+    }
+
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+    imageInput.onchange = () => {
+      const file = imageInput.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+      }
+    };
+
+    function loadSample() {
+      document.getElementById('category').value = "running shoe";
+      document.getElementById('reviews').value = [
+        "Best product ever buy now amazing 100% wow super!",
+        "Best product ever buy now amazing 100% wow super!",
+        "Super fast delivery great item must buy today awesome",
+        "Comfortable sole for morning jogs, though laces are a bit short.",
+        "Good cushioning and lightweight fit after two weeks of daily use."
+      ].join("\n");
+    }
+
+    async function analyze() {
+      const file = imageInput.files[0];
+      const reviews = document.getElementById('reviews').value.trim();
+      const category = document.getElementById('category').value.trim();
+
+      if (!file || !reviews) {
+        alert("Please select a product image and enter at least one review.");
+        return;
+      }
+
+      const btn = document.getElementById('analyzeBtn');
+      const loader = document.getElementById('scanLoader');
+      btn.innerText = "Running C++ & Python AI...";
+      btn.disabled = true;
+      loader.style.display = 'block';
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const imgB64 = reader.result.split(',')[1];
+        const payload = `${encodeUTF8Base64(currentUser)}|${encodeUTF8Base64(category)}|${encodeUTF8Base64(reviews)}|${imgB64}`;
+
+        const res = await fetch('/api/analyze', { method: 'POST', body: payload });
+        const data = await res.json();
+
+        document.getElementById('results').style.display = 'block';
+        const score = parseInt(data.TRUST_SCORE || 0);
+        const trustBox = document.getElementById('trustDisplay');
+        trustBox.innerText = `Overall Authenticity Trust Score: ${score}%`;
+        trustBox.style.color = score >= 70 ? '#4ade80' : (score >= 40 ? '#facc15' : '#f87171');
+
+        document.getElementById('detObj').innerText = data.DETECTED_OBJECT || '-';
+        document.getElementById('catMatch').innerText = data.CATEGORY_MATCH || '-';
+        document.getElementById('blurScore').innerText = data.BLUR_SCORE || '-';
+        document.getElementById('elaScore').innerText = data.ELA_SCORE || '-';
+        document.getElementById('imgVerdict').innerText = data.IMAGE_VERDICT || '-';
+        document.getElementById('totRev').innerText = data.TOTAL_REVIEWS || '-';
+        document.getElementById('dupRate').innerText = data.DUPLICATE_RATE || '-';
+        document.getElementById('topWord').innerText = data.TOP_SPAM_WORD || '-';
+        document.getElementById('sentPat').innerText = data.SENTIMENT_PATTERN || '-';
+        document.getElementById('fakeCount').innerText = data.FAKE_COUNT || '-';
+
+        if (data.HISTORY) renderHistory(data.HISTORY);
+
+        btn.innerText = "Analyze Authenticity";
+        btn.disabled = false;
+        loader.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    updateNav();
+  </script>
+</body>
+</html>
+'@
+
+[System.IO.File]::WriteAllText("$PWD\web\index.html", $newHtml, (New-Object System.Text.UTF8Encoding $false))
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+Get-NetTCPConnection -LocalPort 8080 -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+javac -d java_server java_server/WebServer.java
+java -cp java_server WebServer

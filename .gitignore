@@ -1,0 +1,6 @@
+*.exe
+*.class
+*.db
+__pycache__/
+backend/uploads/temp_*
+.vscode/
