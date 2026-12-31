@@ -10,6 +10,7 @@
   <div class="orb orb-1"></div>
   <div class="orb orb-2"></div>
 
+  <!-- Navigation Bar -->
   <nav>
     <div class="logo" onclick="showView('homeView')">TrustLens<span>AI</span></div>
     <div class="nav-links" id="navGuest">
@@ -37,21 +38,44 @@
     </div>
 
     <div class="features">
-      <div class="feat-card">
-        <h4>⚡ C++ Hash-Map Engine</h4>
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">⚡</span>
+          <span class="feat-tag">C++17 • O(n)</span>
+        </div>
+        <h4>C++ Hash-Map Engine</h4>
         <p>Tokenizes customer reviews in milliseconds to catch copy-paste bot duplicates and repetitive spam keywords.</p>
+        <div class="feat-link">Test Engine →</div>
       </div>
-      <div class="feat-card">
-        <h4>🖼️ OpenCV Image Forensics</h4>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">🖼️</span>
+          <span class="feat-tag">OpenCV • ELA</span>
+        </div>
+        <h4>OpenCV Image Forensics</h4>
         <p>Runs Laplacian sharpness checks and Error Level Analysis (ELA) to expose blurry screenshots or edited photos.</p>
+        <div class="feat-link">Test Forensics →</div>
       </div>
-      <div class="feat-card">
-        <h4>🧠 PyTorch CNN Verification</h4>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">🧠</span>
+          <span class="feat-tag">PyTorch CNN</span>
+        </div>
+        <h4>PyTorch CNN Verification</h4>
         <p>Uses pretrained MobileNetV2 to verify whether the uploaded image actually matches the listed product category.</p>
+        <div class="feat-link">Test Vision AI →</div>
       </div>
-      <div class="feat-card">
-        <h4>📊 NLP & ML Trust Score</h4>
-        <p>Evaluates TF-IDF n-grams and sentiment hype with Logistic Regression to calculate a 0–100% authenticity score.</p>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">📊</span>
+          <span class="feat-tag">NLP + GPT</span>
+        </div>
+        <h4>NLP &amp; GPT Trust Score</h4>
+        <p>Evaluates TF-IDF n-grams, Logistic Regression probabilities, and GPT insights to calculate a 0–100% Trust Score.</p>
+        <div class="feat-link">View Scoring →</div>
       </div>
     </div>
   </section>
@@ -111,6 +135,11 @@
           <button class="action btn-secondary no-print" style="max-width:190px;" onclick="window.print()">Download PDF Report</button>
         </div>
 
+        <div style="background:#0f172a; border-left:4px solid #38bdf8; padding:14px 18px; border-radius:8px; margin-bottom:18px; font-size:14px; line-height:1.5;">
+          <strong style="color:#38bdf8;">✨ GPT AI Forensic Summary:</strong>
+          <span id="gptSummary">Generating AI insight...</span>
+        </div>
+
         <div class="grid">
           <div>
             <h3>Image Forensics (OpenCV + PyTorch)</h3>
@@ -128,6 +157,16 @@
             <div class="metric"><span>Sentiment Pattern:</span><strong id="sentPat">-</strong></div>
             <div class="metric"><span>ML Spam Detection:</span><strong id="fakeCount">-</strong></div>
           </div>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <h3>Individual Review Classification Breakdown (NLP + ML)</h3>
+          <table>
+            <thead>
+              <tr><th>Customer Review Text</th><th>Classification</th><th>Model Confidence</th></tr>
+            </thead>
+            <tbody id="reviewBreakdownBody"></tbody>
+          </table>
         </div>
       </div>
 
