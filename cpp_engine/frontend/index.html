@@ -1,10 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustLens AI — Fake Product & Review Authenticator</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <div class="logo" onclick="showView('homeView')">TrustLens<span>AI</span></div>
+    <div class="nav-links" id="navGuest">
+      <button class="nav-btn" onclick="showView('homeView')">Home</button>
+      <button class="nav-btn" onclick="openAuth('login')">Login</button>
+      <button class="nav-btn primary" onclick="openAuth('signup')">Sign Up</button>
+    </div>
+    <div class="nav-links" id="navUser" style="display:none;">
+      <span class="welcome-tag">Welcome, <strong id="userBadge"></strong></span>
+      <button class="nav-btn" onclick="showView('homeView')">Home</button>
+      <button class="nav-btn" onclick="showView('dashView')">Scanner</button>
+      <button class="nav-btn danger" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- 1. Home Page -->
+  <section id="homeView" class="view active">
+    <div class="hero">
+      <div class="badge">Multi-Engine AI Fraud Detection • Java + C++ + Python</div>
+      <h1>Spot Fake Reviews & <span>Manipulated Product Photos</span> Instantly</h1>
+      <p>
+        Combine high-speed C++ hash-map duplicate scanning, OpenCV image forensics, PyTorch MobileNetV2 deep learning, and NLP sentiment classifiers in one unified dashboard.
+      </p>
+      <button class="hero-cta" onclick="startNow()">Launch Authenticity Scanner →</button>
+    </div>
+
+    <div class="features">
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">⚡</span>
+          <span class="feat-tag">C++17 • O(n)</span>
+        </div>
+        <h4>C++ Hash-Map Engine</h4>
+        <p>Tokenizes customer reviews in milliseconds to catch copy-paste bot duplicates and repetitive spam keywords.</p>
+        <div class="feat-link">Test Engine →</div>
+      </div>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">🖼️</span>
+          <span class="feat-tag">OpenCV • ELA</span>
+        </div>
+        <h4>OpenCV Image Forensics</h4>
+        <p>Runs Laplacian sharpness checks and Error Level Analysis (ELA) to expose blurry screenshots or edited photos.</p>
+        <div class="feat-link">Test Forensics →</div>
+      </div>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">🧠</span>
+          <span class="feat-tag">PyTorch CNN</span>
+        </div>
+        <h4>PyTorch CNN Verification</h4>
+        <p>Uses pretrained MobileNetV2 to verify whether the uploaded image actually matches the listed product category.</p>
+        <div class="feat-link">Test Vision AI →</div>
+      </div>
+
+      <div class="feat-card" onclick="startNow()">
+        <div class="feat-top">
+          <span class="feat-icon">📊</span>
+          <span class="feat-tag">NLP + GPT</span>
+        </div>
+        <h4>NLP &amp; GPT Trust Score</h4>
+        <p>Evaluates TF-IDF n-grams, Logistic Regression probabilities, and GPT insights to calculate a 0–100% Trust Score.</p>
+        <div class="feat-link">View Scoring →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Login / Sign Up Page -->
+  <section id="authView" class="view">
+    <div class="auth-box">
+      <h2 id="authTitle">Login to TrustLens AI</h2>
+      <div class="error-msg" id="authError"></div>
+      <label>Username</label>
+      <input type="text" id="authUser" placeholder="Enter username" />
+      <label>Password</label>
+      <input type="password" id="authPass" placeholder="Enter password" />
+      <button class="action btn-primary full-btn" id="authSubmitBtn" onclick="submitAuth()">Login</button>
+      <div class="auth-switch" id="authSwitchText">
+        Don't have an account? <a onclick="openAuth('signup')">Create one</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Scanner Dashboard -->
+  <section id="dashView" class="view">
+    <div class="container">
+      <div class="grid">
+        <div class="card">
+          <label>Expected Product Category (Optional)</label>
+          <input type="text" id="category" placeholder="e.g., running shoe, laptop, coffee mug" />
+          <label>Upload Product Photo</label>
+          <input type="file" id="imageInput" accept="image/*" />
+          <img id="preview" class="preview" />
+        </div>
+
+        <div class="card">
+          <label>Customer Reviews (One review per line)</label>
+          <textarea id="reviews" placeholder="Paste customer reviews here..."></textarea>
+          <div class="btn-row">
+            <button class="action btn-secondary" onclick="loadSample()">Load Sample Reviews</button>
+            <button class="action btn-primary" id="analyzeBtn" onclick="analyze()">Analyze Authenticity</button>
+          </div>
+          <div class="scanner-bar" id="scanLoader"><div></div></div>
+        </div>
+      </div>
+
       <div class="card" id="results">
         <div class="report-header">
-          <div style="background:#0f172a; border-left:4px solid #38bdf8; padding:14px 18px; border-radius:8px; margin-bottom:18px; font-size:14px; line-height:1.5;">
-  <strong style="color:#38bdf8;">✨ GPT AI Forensic Summary:</strong>
-  <span id="gptSummary">Generating AI insight...</span>
-</div>
-
           <div class="gauge-wrap">
             <svg viewBox="0 0 36 36" class="circular-chart">
               <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -17,6 +133,11 @@
             </div>
           </div>
           <button class="action btn-secondary no-print" style="max-width:190px;" onclick="window.print()">Download PDF Report</button>
+        </div>
+
+        <div style="background:#0f172a; border-left:4px solid #38bdf8; padding:14px 18px; border-radius:8px; margin-bottom:18px; font-size:14px; line-height:1.5;">
+          <strong style="color:#38bdf8;">✨ GPT AI Forensic Summary:</strong>
+          <span id="gptSummary">Generating AI insight...</span>
         </div>
 
         <div class="grid">
@@ -37,4 +158,32 @@
             <div class="metric"><span>ML Spam Detection:</span><strong id="fakeCount">-</strong></div>
           </div>
         </div>
+
+        <div style="margin-top: 22px;">
+          <h3>Individual Review Classification Breakdown (NLP + ML)</h3>
+          <table>
+            <thead>
+              <tr><th>Customer Review Text</th><th>Classification</th><th>Model Confidence</th></tr>
+            </thead>
+            <tbody id="reviewBreakdownBody"></tbody>
+          </table>
+        </div>
       </div>
+
+      <div class="card">
+        <h3>Your Saved Scan History</h3>
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Category</th><th>Trust Score</th><th>Image Verdict</th><th>Spam Flagged</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5" class="muted">No saved scans yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script src="/app.js"></script>
+</body>
+</html>
